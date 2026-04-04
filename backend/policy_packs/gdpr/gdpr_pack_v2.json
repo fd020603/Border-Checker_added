@@ -1,0 +1,194 @@
+{
+  "pack_id": "gdpr_pack_v2",
+  "pack_name": "GDPR Policy Pack v2",
+  "jurisdiction": "EU",
+  "version": "2.0.0",
+  "description": "GDPR-based policy pack for data placement and cross-border transfer assessment.",
+  "source": {
+    "primary_document": "GDPR_번역문+(1).pdf",
+    "included_articles": [5, 6, 9, 13, 14, 28, 30, 32, 44, 45, 46, 49],
+    "notes": [
+      "Core transfer rules: 28, 32, 44, 45, 46, 49",
+      "Supporting quantitative rules: 5, 6, 9, 13, 14, 30"
+    ]
+  },
+  "decision_priority": {
+    "order": ["deny", "manual_review", "allow_with_conditions", "allow"],
+    "score_bands": {
+      "low_risk": [0, 24],
+      "moderate_risk": [25, 49],
+      "high_risk": [50, 74],
+      "critical_risk": [75, 100]
+    }
+  },
+  "scoring_policy": {
+    "base_risk_score": 20,
+    "base_compliance_score": 50,
+    "caps": {
+      "min_risk_score": 0,
+      "max_risk_score": 100,
+      "min_compliance_score": 0,
+      "max_compliance_score": 100
+    }
+  },
+  "rules": [
+    {
+      "rule_id": "gdpr-art-6-lawful-basis-missing",
+      "article": 6,
+      "title": "Lawful basis is required",
+      "category": "lawfulness",
+      "priority": 95,
+      "decision": "deny",
+      "risk_score_delta": 35,
+      "compliance_score_delta": -35,
+      "when": {
+        "any": [
+          { "field": "lawful_basis", "eq": null },
+          { "field": "lawful_basis", "eq": "" }
+        ]
+      },
+      "required_evidence": ["Selected lawful basis"],
+      "required_actions": ["처리의 적법 근거를 지정"],
+      "message": "처리의 적법 근거가 없어 GDPR 제6조 충족이 불가합니다.",
+      "references": ["GDPR Article 6"]
+    },
+    {
+      "rule_id": "gdpr-art-28-dpa-required",
+      "article": 28,
+      "title": "Processor requires DPA",
+      "category": "processor",
+      "priority": 92,
+      "decision": "deny",
+      "risk_score_delta": 30,
+      "compliance_score_delta": -30,
+      "when": {
+        "all": [
+          { "field": "uses_processor", "eq": true },
+          { "field": "dpa_in_place", "eq": false }
+        ]
+      },
+      "required_evidence": ["DPA or equivalent written agreement"],
+      "required_actions": ["DPA 체결", "수탁처리 조건 문서화"],
+      "message": "외부 처리자를 사용하지만 DPA가 없어 GDPR 제28조 요건을 충족하지 못합니다.",
+      "references": ["GDPR Article 28"]
+    },
+    {
+      "rule_id": "gdpr-art-32-encryption-missing",
+      "article": 32,
+      "title": "Encryption controls missing",
+      "category": "security",
+      "priority": 85,
+      "decision": "allow_with_conditions",
+      "risk_score_delta": 18,
+      "compliance_score_delta": -18,
+      "when": {
+        "any": [
+          { "field": "encryption_at_rest", "eq": false },
+          { "field": "encryption_in_transit", "eq": false }
+        ]
+      },
+      "required_evidence": ["Encryption configuration", "Transport security evidence"],
+      "required_actions": ["저장 시 암호화 적용", "전송 시 암호화 적용"],
+      "message": "암호화 조치가 충분하지 않아 제32조 보안 기준 보완이 필요합니다.",
+      "references": ["GDPR Article 32"]
+    },
+    {
+      "rule_id": "gdpr-art-45-adequacy-allow",
+      "article": 45,
+      "title": "Adequacy decision permits transfer",
+      "category": "transfer_core",
+      "priority": 91,
+      "decision": "allow",
+      "risk_score_delta": -15,
+      "compliance_score_delta": 15,
+      "when": {
+        "all": [
+          { "field": "is_third_country_transfer", "eq": true },
+          { "field": "adequacy_decision_exists", "eq": true }
+        ]
+      },
+      "required_evidence": ["Adequacy status metadata"],
+      "required_actions": [],
+      "message": "적정성 결정이 존재하므로 제45조에 따라 이전이 가능합니다.",
+      "references": ["GDPR Article 45"]
+    },
+    {
+      "rule_id": "gdpr-art-46-safeguards-conditional",
+      "article": 46,
+      "title": "Appropriate safeguards enable conditional transfer",
+      "category": "transfer_core",
+      "priority": 89,
+      "decision": "allow_with_conditions",
+      "risk_score_delta": 8,
+      "compliance_score_delta": 8,
+      "when": {
+        "all": [
+          { "field": "is_third_country_transfer", "eq": true },
+          { "field": "adequacy_decision_exists", "eq": false },
+          {
+            "any": [
+              { "field": "scc_in_place", "eq": true },
+              { "field": "bcr_in_place", "eq": true },
+              { "field": "other_safeguards_in_place", "eq": true }
+            ]
+          }
+        ]
+      },
+      "required_evidence": ["SCC/BCR/other safeguard documents"],
+      "required_actions": ["적절한 보호조치 문서 보관", "추가 보호조치 필요 여부 검토"],
+      "message": "적정성 결정은 없지만 적절한 보호조치가 존재하여 제46조에 따라 조건부 이전이 가능합니다.",
+      "references": ["GDPR Article 46"]
+    },
+    {
+      "rule_id": "gdpr-art-49-derogation-manual-review",
+      "article": 49,
+      "title": "Derogation-based transfer requires manual review",
+      "category": "transfer_exception",
+      "priority": 93,
+      "decision": "manual_review",
+      "risk_score_delta": 22,
+      "compliance_score_delta": -5,
+      "when": {
+        "all": [
+          { "field": "is_third_country_transfer", "eq": true },
+          { "field": "adequacy_decision_exists", "eq": false },
+          { "field": "scc_in_place", "eq": false },
+          { "field": "bcr_in_place", "eq": false },
+          { "field": "derogation_used", "eq": true }
+        ]
+      },
+      "required_evidence": ["Derogation rationale", "Necessity documentation"],
+      "required_actions": ["예외 사유의 필요성 문서화", "반복적 이전 여부 검토", "관리자 승인"],
+      "message": "예외 사유에 근거한 이전으로 제49조에 따라 수동 검토가 필요합니다.",
+      "references": ["GDPR Article 49"]
+    }
+  ],
+  "qualitative_review_templates": {
+    "boundary_summary": {
+      "auto_decidable": "적정성 결정 존재 여부, SCC/BCR 존재 여부, DPA 존재 여부, 암호화 적용 여부는 자동 판정 가능합니다.",
+      "manual_review": "민감정보의 예외 조건 충족, derogation의 반복성·필요성, 수탁처리자의 충분한 보증은 수동 검토가 필요합니다."
+    },
+    "checklist_templates": {
+      "processor_review": [
+        "수탁처리자 보안·인증 자료 확인",
+        "계약상 역할과 책임 검토",
+        "재위탁 여부 확인"
+      ],
+      "special_category_review": [
+        "민감정보 처리 예외 근거 확인",
+        "필요 최소 범위 여부 검토",
+        "내부 승인 또는 법무 검토"
+      ],
+      "derogation_review": [
+        "예외 사용의 necessity 문서화",
+        "반복적/대량 이전 여부 확인",
+        "대체 메커니즘 부재 사유 정리"
+      ]
+    },
+    "uncertainty_flags": {
+      "processor_sufficient_guarantees": "수탁처리자의 충분한 보증은 정량화가 제한적입니다.",
+      "special_category_condition_met": "민감정보 예외 조건은 해석 의존성이 있습니다.",
+      "derogation_used": "제49조 예외는 보수적으로 검토해야 합니다."
+    }
+  }
+}

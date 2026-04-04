@@ -1,22 +1,58 @@
-# backend/app/services/merge_service.py
-from app.core.constants import AWS_REGION_TO_COUNTRY, EU_ADEQUACY_COUNTRIES
+from typing import Any, Dict, List
 
-def merge_and_derive(aws_data: dict, manual_data: dict):
-    # 1. 두 소스 데이터를 하나로 병합 (수동 입력 우선) 
-    merged = {**aws_data, **manual_data}
-    
-    # 2. 파생 필드: 리전 정보를 기반으로 국가 코드 도출 
-    target_region = merged.get("target_region")
-    merged["target_country"] = AWS_REGION_TO_COUNTRY.get(target_region, "UNKNOWN")
-    
-    # 3. 파생 필드: 해당 국가의 적정성 결정 여부 확인 [cite: 4, 5, 11]
-    merged["adequacy_decision_exists"] = merged["target_country"] in EU_ADEQUACY_COUNTRIES
-    
-    # 4. 파생 필드: 제3국 이전 여부 판정 [cite: 4, 5, 11]
-    # 데이터 주체가 EU인데 타겟이 EU/EEA가 아니면 제3국 이전으로 간주 [cite: 4, 11]
-    merged["is_third_country_transfer"] = (
-        merged.get("data_subject_region") == "EU" and 
-        merged["target_country"] not in {"DE", "IE", "FR"} # 예시용 EU 국가셋
-    )
-    
-    return merged
+from app.services.derived_fields import build_derived_fields
+
+
+def flatten_schema_fields(schema: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    groups = schema.get("groups", {})
+
+    field_map: Dict[str, Dict[str, Any]] = {}
+
+    collected_fields = groups.get("collected_fields", {})
+    auto_fields = collected_fields.get("auto", {})
+    semi_auto_fields = collected_fields.get("semi_auto", {})
+    manual_fields = groups.get("manual_context_fields", {})
+    derived_fields = groups.get("derived_fields", {})
+
+    field_map.update(auto_fields)
+    field_map.update(semi_auto_fields)
+    field_map.update(manual_fields)
+    field_map.update(derived_fields)
+
+    return field_map
+
+
+def validate_required_fields(
+    schema: Dict[str, Any],
+    merged_data: Dict[str, Any],
+) -> List[str]:
+    field_map = flatten_schema_fields(schema)
+    missing_fields: List[str] = []
+
+    for field_name, meta in field_map.items():
+        if meta.get("required") is True and merged_data.get(field_name) is None:
+            missing_fields.append(field_name)
+
+    return missing_fields
+
+
+def merge_inputs(
+    schema: Dict[str, Any],
+    aws_data: Dict[str, Any],
+    policy_data: Dict[str, Any],
+) -> Dict[str, Any]:
+    merged_data: Dict[str, Any] = {}
+
+    merged_data.update(aws_data)
+    merged_data.update(policy_data)
+
+    derived = build_derived_fields(merged_data)
+    merged_data.update(derived)
+
+    missing_fields = validate_required_fields(schema, merged_data)
+    if missing_fields:
+        raise ValueError(
+            f"Required fields missing after merge: {', '.join(missing_fields)}"
+        )
+
+    return merged_data

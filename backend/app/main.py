@@ -1,5 +1,8 @@
 from fastapi import FastAPI
-from app.api.merge import router as merge_router # 1단계에서 만든 라우터
+
+from app.api.evaluate import router as evaluate_router
+from app.api.merge import router as merge_router
+from app.api.packs import router as packs_router
 
 app = FastAPI(
     title="Border Checker API",
@@ -7,8 +10,10 @@ app = FastAPI(
     description="Policy-based data sovereignty assessment API"
 )
 
-# 1단계 API 연결
 app.include_router(merge_router)
+app.include_router(packs_router)
+app.include_router(evaluate_router)
+
 
 @app.get("/")
 def read_root():
@@ -17,6 +22,7 @@ def read_root():
         "status": "ok",
         "message": "Backend is running"
     }
+
 
 @app.get("/health")
 def health_check():
