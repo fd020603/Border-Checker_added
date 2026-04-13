@@ -1,0 +1,196 @@
+{
+  "pack_id": "lgpd_pack_v1",
+  "pack_name": "Brazil LGPD Policy Pack v1 (Extended Compliance)",
+  "jurisdiction": "BR",
+  "version": "1.0.0",
+  "description": "데이터 이전 요건뿐만 아니라 DPO, DPIA, ROPA 등 브라질 LGPD의 엔터프라이즈 컴플라이언스 전반을 평가하는 확장 팩입니다.",
+  "source": {
+    "primary_document": "Lei Geral de Proteção de Dados Pessoais (LGPD)",
+    "included_articles": [7, 11, 33, 37, 38, 41, 46, 48],
+    "notes": ["제37, 38, 41, 48조 기반의 기업 책임성(Accountability) 평가 룰 추가"]
+  },
+  "decision_priority": {
+    "order": ["deny", "manual_review", "allow_with_conditions", "allow"],
+    "score_bands": {
+      "low_risk": [0, 24],
+      "moderate_risk": [25, 49],
+      "high_risk": [50, 74],
+      "critical_risk": [75, 100]
+    }
+  },
+  "scoring_policy": {
+    "base_risk_score": 10,
+    "base_compliance_score": 50,
+    "caps": { "min_risk_score": 0, "max_risk_score": 100, "min_compliance_score": 0, "max_compliance_score": 100 }
+  },
+  "rules": [
+    {
+      "rule_id": "lgpd-art-7-lawful-basis-required",
+      "article": 7,
+      "title": "Lawful basis is mandatory",
+      "category": "lawfulness",
+      "priority": 98,
+      "decision": "deny",
+      "risk_score_delta": 30,
+      "compliance_score_delta": -30,
+      "when": {
+        "any": [
+          { "field": "lawful_basis", "eq": null },
+          { "field": "lawful_basis", "eq": "" }
+        ]
+      },
+      "message": "LGPD 제7조에 따른 적법 근거가 지정되지 않았습니다.",
+      "required_actions": ["적법 근거(동의, 계약 이행 등) 명시"],
+      "references": ["LGPD Article 7"]
+    },
+    {
+      "rule_id": "lgpd-art-11-sensitive-data-check",
+      "article": 11,
+      "title": "Sensitive data explicit consent",
+      "category": "lawfulness",
+      "priority": 95,
+      "decision": "manual_review",
+      "risk_score_delta": 20,
+      "compliance_score_delta": -10,
+      "when": {
+        "all": [
+          { "field": "contains_sensitive_data", "eq": true },
+          { "field": "special_category_condition_met", "neq": true }
+        ]
+      },
+      "message": "민감 정보에 대한 제11조의 특별 예외 조건 충족 여부 검토가 필요합니다.",
+      "required_actions": ["민감정보 전용 동의서 확보"],
+      "references": ["LGPD Article 11"]
+    },
+    {
+      "rule_id": "lgpd-art-33-adequacy-allow",
+      "article": 33,
+      "title": "Adequacy decision permits transfer",
+      "category": "transfer",
+      "priority": 90,
+      "decision": "allow",
+      "risk_score_delta": -15,
+      "compliance_score_delta": 15,
+      "when": {
+        "all": [
+          { "field": "is_third_country_transfer", "eq": true },
+          { "field": "adequacy_decision_exists", "eq": true }
+        ]
+      },
+      "message": "브라질 당국이 승인한 적정성 결정 국가로의 안전한 이전입니다.",
+      "required_actions": [],
+      "references": ["LGPD Article 33, I"]
+    },
+    {
+      "rule_id": "lgpd-art-33-safeguards-required",
+      "article": 33,
+      "title": "Safeguards for third country transfer",
+      "category": "transfer",
+      "priority": 88,
+      "decision": "allow_with_conditions",
+      "risk_score_delta": 10,
+      "compliance_score_delta": 5,
+      "when": {
+        "all": [
+          { "field": "is_third_country_transfer", "eq": true },
+          { "field": "adequacy_decision_exists", "eq": false },
+          { "any": [ { "field": "scc_in_place", "eq": true }, { "field": "bcr_in_place", "eq": true } ] }
+        ]
+      },
+      "message": "적정성 결정은 없으나 안전 장치(SCC/BCR)를 통해 조건부 이전이 가능합니다.",
+      "required_actions": ["브라질 LGPD 표준 계약 문구 확인"],
+      "references": ["LGPD Article 33, II"]
+    },
+    {
+      "rule_id": "lgpd-art-37-ropa-missing",
+      "article": 37,
+      "title": "Records of Processing Activities (ROPA) missing",
+      "category": "accountability",
+      "priority": 80,
+      "decision": "allow_with_conditions",
+      "risk_score_delta": 15,
+      "compliance_score_delta": -15,
+      "when": {
+        "all": [
+          { "field": "ropa_maintained", "eq": false }
+        ]
+      },
+      "message": "제37조에 따른 개인정보 처리 활동 기록(ROPA)이 누락되었습니다.",
+      "required_actions": ["데이터 처리 인벤토리 작성 및 최신화"],
+      "references": ["LGPD Article 37"]
+    },
+    {
+      "rule_id": "lgpd-art-38-dpia-required",
+      "article": 38,
+      "title": "DPIA required for sensitive processing",
+      "category": "accountability",
+      "priority": 85,
+      "decision": "manual_review",
+      "risk_score_delta": 25,
+      "compliance_score_delta": -20,
+      "when": {
+        "all": [
+          { "field": "contains_sensitive_data", "eq": true },
+          { "field": "dpia_conducted", "eq": false }
+        ]
+      },
+      "message": "민감 정보 처리 시 제38조에 따른 데이터 보호 영향 평가(DPIA) 문서화가 필요합니다.",
+      "required_actions": ["DPIA 수행 및 규제 당국 제출용 보고서 작성"],
+      "references": ["LGPD Article 38"]
+    },
+    {
+      "rule_id": "lgpd-art-41-dpo-missing",
+      "article": 41,
+      "title": "Data Protection Officer (DPO) missing",
+      "category": "accountability",
+      "priority": 82,
+      "decision": "allow_with_conditions",
+      "risk_score_delta": 20,
+      "compliance_score_delta": -20,
+      "when": {
+        "all": [
+          { "field": "dpo_appointed", "eq": false }
+        ]
+      },
+      "message": "제41조에 따른 개인정보 보호 책임자(Encarregado/DPO)가 선임되지 않았습니다.",
+      "required_actions": ["DPO 공식 지정 및 연락처 웹사이트 공지"],
+      "references": ["LGPD Article 41"]
+    },
+    {
+      "rule_id": "lgpd-art-46-security-missing",
+      "article": 46,
+      "title": "Security measures missing",
+      "category": "security",
+      "priority": 90,
+      "decision": "deny",
+      "risk_score_delta": 30,
+      "compliance_score_delta": -25,
+      "when": {
+        "all": [
+          { "field": "encryption_at_rest", "eq": false }
+        ]
+      },
+      "message": "제46조 보안 요건 미달로 무단 접속 위험이 큽니다.",
+      "required_actions": ["저장 데이터 암호화(KMS) 적용"],
+      "references": ["LGPD Article 46"]
+    },
+    {
+      "rule_id": "lgpd-art-48-breach-protocol",
+      "article": 48,
+      "title": "Data breach response protocol missing",
+      "category": "security",
+      "priority": 95,
+      "decision": "deny",
+      "risk_score_delta": 35,
+      "compliance_score_delta": -35,
+      "when": {
+        "all": [
+          { "field": "data_breach_protocol_exists", "eq": false }
+        ]
+      },
+      "message": "제48조에 따른 데이터 유출 사고 발생 시 당국(ANPD) 보고 프로세스가 없습니다.",
+      "required_actions": ["사고 발생 후 적절한 기한 내 보고하는 대응 매뉴얼 수립"],
+      "references": ["LGPD Article 48"]
+    }
+  ]
+}

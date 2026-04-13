@@ -1,0 +1,43 @@
+{
+  "schema_id": "lgpd_input_schema_v1",
+  "schema_name": "Brazil LGPD Input Schema v1 (Extended)",
+  "version": "1.0.0",
+  "groups": {
+    "collected_fields": {
+      "auto": {
+        "current_region": { "type": "string", "required": true },
+        "target_country": { "type": "string", "required": false },
+        "adequacy_decision_exists": { "type": "boolean", "required": false },
+        "encryption_at_rest": { "type": "boolean", "required": true }
+      },
+      "semi_auto": {
+        "data_type": { "type": "string", "required": false },
+        "contains_sensitive_data": { "type": "boolean", "required": false },
+        "uses_processor": { "type": "boolean", "required": false },
+        "encryption_in_transit": { "type": "boolean", "required": false },
+        "access_control_in_place": { "type": "boolean", "required": false }
+      }
+    },
+    "manual_context_fields": {
+      "dataset_name": { "type": "string", "required": true },
+      "data_subject_region": { "type": "string", "required": true, "enum": ["BR", "OTHER"] },
+      "processing_purpose_defined": { "type": "boolean", "required": true },
+      "lawful_basis": {
+        "type": ["string", "null"],
+        "required": true,
+        "enum": ["consent", "legal_obligation", "contract_execution", "legitimate_interest", null]
+      },
+      "special_category_condition_met": { "type": ["boolean", "null"], "required": false },
+      "target_region": { "type": "string", "required": true },
+      "scc_in_place": { "type": "boolean", "required": false },
+      "bcr_in_place": { "type": "boolean", "required": false },
+      "dpo_appointed": { "type": "boolean", "required": true },
+      "ropa_maintained": { "type": "boolean", "required": true },
+      "dpia_conducted": { "type": "boolean", "required": false },
+      "data_breach_protocol_exists": { "type": "boolean", "required": true }
+    },
+    "derived_fields": {
+      "is_third_country_transfer": { "type": "boolean" }
+    }
+  }
+}

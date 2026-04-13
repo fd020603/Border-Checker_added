@@ -1,0 +1,41 @@
+{
+  "schema_id": "taiwan_pdpa_input_schema_v1",
+  "schema_name": "Taiwan PDPA Input Schema v1",
+  "version": "1.0.0",
+  "groups": {
+    "collected_fields": {
+      "auto": {
+        "current_region": { "type": "string", "required": true },
+        "target_country": { "type": "string", "required": false },
+        "encryption_at_rest": { "type": "boolean", "required": true }
+      },
+      "semi_auto": {
+        "contains_sensitive_data": { "type": "boolean", "required": false }
+      }
+    },
+    "manual_context_fields": {
+      "dataset_name": { "type": "string", "required": true },
+      "data_subject_region": {
+        "type": "string",
+        "required": true,
+        "enum": ["TW", "OTHER"]
+      },
+      "lawful_basis": {
+        "type": ["string", "null"],
+        "required": true
+      },
+      "special_category_condition_met": {
+        "type": ["boolean", "null"],
+        "required": false
+      },
+      "target_region": { "type": "string", "required": true },
+      "is_target_country_restricted": { 
+        "type": "boolean", 
+        "required": true 
+      }
+    },
+    "derived_fields": {
+      "is_third_country_transfer": { "type": "boolean" }
+    }
+  }
+}
