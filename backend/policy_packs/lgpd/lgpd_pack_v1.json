@@ -1,13 +1,16 @@
 {
-  "pack_id": "lgpd_pack_v1",
-  "pack_name": "Brazil LGPD Policy Pack v1 (Extended Compliance)",
+  "pack_id": "lgpd_pack_v2",
+  "pack_name": "LGPD Policy Pack v2",
   "jurisdiction": "BR",
-  "version": "1.0.0",
-  "description": "데이터 이전 요건뿐만 아니라 DPO, DPIA, ROPA 등 브라질 LGPD의 엔터프라이즈 컴플라이언스 전반을 평가하는 확장 팩입니다.",
+  "version": "2.0.0",
+  "description": "국외 이전 및 데이터 보안 요건을 포함한 브라질 LGPD 기반 정책팩입니다.",
   "source": {
-    "primary_document": "Lei Geral de Proteção de Dados Pessoais (LGPD)",
-    "included_articles": [7, 11, 33, 37, 38, 41, 46, 48],
-    "notes": ["제37, 38, 41, 48조 기반의 기업 책임성(Accountability) 평가 룰 추가"]
+    "primary_document": "브라질_개인정보보호법_번역본(2022.10.25.개정).pdf",
+    "included_articles": [6, 7, 11, 33, 37, 39, 46, 48],
+    "notes": [
+      "핵심 이전 규칙: 33 (I, II, VIII)",
+      "지원 정량 규칙: 6, 7, 11, 37, 39, 46, 48"
+    ]
   },
   "decision_priority": {
     "order": ["deny", "manual_review", "allow_with_conditions", "allow"],
@@ -19,55 +22,82 @@
     }
   },
   "scoring_policy": {
-    "base_risk_score": 10,
+    "base_risk_score": 20,
     "base_compliance_score": 50,
-    "caps": { "min_risk_score": 0, "max_risk_score": 100, "min_compliance_score": 0, "max_compliance_score": 100 }
+    "caps": {
+      "min_risk_score": 0,
+      "max_risk_score": 100,
+      "min_compliance_score": 0,
+      "max_compliance_score": 100
+    }
   },
   "rules": [
     {
-      "rule_id": "lgpd-art-7-lawful-basis-required",
+      "rule_id": "lgpd-art-7-lawful-basis-missing",
       "article": 7,
-      "title": "Lawful basis is mandatory",
+      "title": "Lawful basis is required",
       "category": "lawfulness",
-      "priority": 98,
+      "priority": 95,
       "decision": "deny",
-      "risk_score_delta": 30,
-      "compliance_score_delta": -30,
+      "risk_score_delta": 35,
+      "compliance_score_delta": -35,
       "when": {
         "any": [
           { "field": "lawful_basis", "eq": null },
           { "field": "lawful_basis", "eq": "" }
         ]
       },
-      "message": "LGPD 제7조에 따른 적법 근거가 지정되지 않았습니다.",
-      "required_actions": ["적법 근거(동의, 계약 이행 등) 명시"],
+      "required_evidence": ["Selected lawful basis from Art 7"],
+      "required_actions": ["처리의 적법 근거(동의, 계약 이행 등)를 지정"],
+      "message": "처리의 적법 근거가 없어 LGPD 제7조 충족이 불가합니다.",
       "references": ["LGPD Article 7"]
     },
     {
-      "rule_id": "lgpd-art-11-sensitive-data-check",
-      "article": 11,
-      "title": "Sensitive data explicit consent",
-      "category": "lawfulness",
-      "priority": 95,
-      "decision": "manual_review",
-      "risk_score_delta": 20,
-      "compliance_score_delta": -10,
+      "rule_id": "lgpd-art-39-operator-instructions-missing",
+      "article": 39,
+      "title": "Operator requires documented instructions",
+      "category": "processor",
+      "priority": 92,
+      "decision": "deny",
+      "risk_score_delta": 30,
+      "compliance_score_delta": -30,
       "when": {
         "all": [
-          { "field": "contains_sensitive_data", "eq": true },
-          { "field": "special_category_condition_met", "neq": true }
+          { "field": "uses_processor", "eq": true },
+          { "field": "dpa_in_place", "eq": false }
         ]
       },
-      "message": "민감 정보에 대한 제11조의 특별 예외 조건 충족 여부 검토가 필요합니다.",
-      "required_actions": ["민감정보 전용 동의서 확보"],
-      "references": ["LGPD Article 11"]
+      "required_evidence": ["Contract or written agreement with operator"],
+      "required_actions": ["데이터 처리 계약(DPA) 체결", "운영자 지침 문서화"],
+      "message": "외부 운영자(Operator)를 사용하지만 계약상 지침이 없어 LGPD 제39조 요건을 충족하지 못합니다.",
+      "references": ["LGPD Article 39"]
+    },
+    {
+      "rule_id": "lgpd-art-46-encryption-missing",
+      "article": 46,
+      "title": "Security controls missing",
+      "category": "security",
+      "priority": 85,
+      "decision": "allow_with_conditions",
+      "risk_score_delta": 18,
+      "compliance_score_delta": -18,
+      "when": {
+        "any": [
+          { "field": "encryption_at_rest", "eq": false },
+          { "field": "encryption_in_transit", "eq": false }
+        ]
+      },
+      "required_evidence": ["KMS configuration", "TLS security evidence"],
+      "required_actions": ["저장 및 전송 시 암호화 적용"],
+      "message": "제46조에 따른 보안 조치가 충분하지 않아 데이터 이전 시 보완이 필요합니다.",
+      "references": ["LGPD Article 46"]
     },
     {
       "rule_id": "lgpd-art-33-adequacy-allow",
       "article": 33,
       "title": "Adequacy decision permits transfer",
-      "category": "transfer",
-      "priority": 90,
+      "category": "transfer_core",
+      "priority": 91,
       "decision": "allow",
       "risk_score_delta": -15,
       "compliance_score_delta": 15,
@@ -77,120 +107,78 @@
           { "field": "adequacy_decision_exists", "eq": true }
         ]
       },
-      "message": "브라질 당국이 승인한 적정성 결정 국가로의 안전한 이전입니다.",
+      "required_evidence": ["ANPD adequacy status metadata"],
       "required_actions": [],
+      "message": "브라질 당국(ANPD)의 적정성 결정이 존재하므로 제33조 제1호에 따라 이전이 가능합니다.",
       "references": ["LGPD Article 33, I"]
     },
     {
-      "rule_id": "lgpd-art-33-safeguards-required",
+      "rule_id": "lgpd-art-33-safeguards-conditional",
       "article": 33,
-      "title": "Safeguards for third country transfer",
-      "category": "transfer",
-      "priority": 88,
+      "title": "Appropriate safeguards enable conditional transfer",
+      "category": "transfer_core",
+      "priority": 89,
       "decision": "allow_with_conditions",
-      "risk_score_delta": 10,
-      "compliance_score_delta": 5,
+      "risk_score_delta": 8,
+      "compliance_score_delta": 8,
       "when": {
         "all": [
           { "field": "is_third_country_transfer", "eq": true },
           { "field": "adequacy_decision_exists", "eq": false },
-          { "any": [ { "field": "scc_in_place", "eq": true }, { "field": "bcr_in_place", "eq": true } ] }
+          {
+            "any": [
+              { "field": "scc_in_place", "eq": true },
+              { "field": "bcr_in_place", "eq": true },
+              { "field": "other_safeguards_in_place", "eq": true }
+            ]
+          }
         ]
       },
-      "message": "적정성 결정은 없으나 안전 장치(SCC/BCR)를 통해 조건부 이전이 가능합니다.",
-      "required_actions": ["브라질 LGPD 표준 계약 문구 확인"],
+      "required_evidence": ["LGPD SCC/BCR documents"],
+      "required_actions": ["표준계약(SCC) 문서 보관", "브라질 특화 보호조치 검토"],
+      "message": "적정성 결정은 없으나 적합한 안전장치가 존재하여 제33조 제2호에 따라 조건부 이전이 가능합니다.",
       "references": ["LGPD Article 33, II"]
     },
     {
-      "rule_id": "lgpd-art-37-ropa-missing",
-      "article": 37,
-      "title": "Records of Processing Activities (ROPA) missing",
-      "category": "accountability",
-      "priority": 80,
-      "decision": "allow_with_conditions",
-      "risk_score_delta": 15,
-      "compliance_score_delta": -15,
-      "when": {
-        "all": [
-          { "field": "ropa_maintained", "eq": false }
-        ]
-      },
-      "message": "제37조에 따른 개인정보 처리 활동 기록(ROPA)이 누락되었습니다.",
-      "required_actions": ["데이터 처리 인벤토리 작성 및 최신화"],
-      "references": ["LGPD Article 37"]
-    },
-    {
-      "rule_id": "lgpd-art-38-dpia-required",
-      "article": 38,
-      "title": "DPIA required for sensitive processing",
-      "category": "accountability",
-      "priority": 85,
+      "rule_id": "lgpd-art-33-viii-consent-manual-review",
+      "article": 33,
+      "title": "Specific consent for transfer requires review",
+      "category": "transfer_exception",
+      "priority": 93,
       "decision": "manual_review",
-      "risk_score_delta": 25,
-      "compliance_score_delta": -20,
+      "risk_score_delta": 22,
+      "compliance_score_delta": -5,
       "when": {
         "all": [
-          { "field": "contains_sensitive_data", "eq": true },
-          { "field": "dpia_conducted", "eq": false }
+          { "field": "is_third_country_transfer", "eq": true },
+          { "field": "adequacy_decision_exists", "eq": false },
+          { "field": "scc_in_place", "eq": false },
+          { "field": "bcr_in_place", "eq": false },
+          { "field": "specific_transfer_consent", "eq": true }
         ]
       },
-      "message": "민감 정보 처리 시 제38조에 따른 데이터 보호 영향 평가(DPIA) 문서화가 필요합니다.",
-      "required_actions": ["DPIA 수행 및 규제 당국 제출용 보고서 작성"],
-      "references": ["LGPD Article 38"]
-    },
-    {
-      "rule_id": "lgpd-art-41-dpo-missing",
-      "article": 41,
-      "title": "Data Protection Officer (DPO) missing",
-      "category": "accountability",
-      "priority": 82,
-      "decision": "allow_with_conditions",
-      "risk_score_delta": 20,
-      "compliance_score_delta": -20,
-      "when": {
-        "all": [
-          { "field": "dpo_appointed", "eq": false }
-        ]
-      },
-      "message": "제41조에 따른 개인정보 보호 책임자(Encarregado/DPO)가 선임되지 않았습니다.",
-      "required_actions": ["DPO 공식 지정 및 연락처 웹사이트 공지"],
-      "references": ["LGPD Article 41"]
-    },
-    {
-      "rule_id": "lgpd-art-46-security-missing",
-      "article": 46,
-      "title": "Security measures missing",
-      "category": "security",
-      "priority": 90,
-      "decision": "deny",
-      "risk_score_delta": 30,
-      "compliance_score_delta": -25,
-      "when": {
-        "all": [
-          { "field": "encryption_at_rest", "eq": false }
-        ]
-      },
-      "message": "제46조 보안 요건 미달로 무단 접속 위험이 큽니다.",
-      "required_actions": ["저장 데이터 암호화(KMS) 적용"],
-      "references": ["LGPD Article 46"]
-    },
-    {
-      "rule_id": "lgpd-art-48-breach-protocol",
-      "article": 48,
-      "title": "Data breach response protocol missing",
-      "category": "security",
-      "priority": 95,
-      "decision": "deny",
-      "risk_score_delta": 35,
-      "compliance_score_delta": -35,
-      "when": {
-        "all": [
-          { "field": "data_breach_protocol_exists", "eq": false }
-        ]
-      },
-      "message": "제48조에 따른 데이터 유출 사고 발생 시 당국(ANPD) 보고 프로세스가 없습니다.",
-      "required_actions": ["사고 발생 후 적절한 기한 내 보고하는 대응 매뉴얼 수립"],
-      "references": ["LGPD Article 48"]
+      "required_evidence": ["Specific and highlighted consent form"],
+      "required_actions": ["국외 이전 전용 동의서의 적절성 검토", "관리자 승인"],
+      "message": "개별 동의에 근거한 이전으로 제33조 제8호에 따라 수동 검토가 필요합니다.",
+      "references": ["LGPD Article 33, VIII"]
     }
-  ]
+  ],
+  "qualitative_review_templates": {
+    "boundary_summary": {
+      "auto_decidable": "ANPD 적정성 결정, SCC 존재 여부, 암호화 적용 여부는 자동 판정 가능합니다.",
+      "manual_review": "민감정보의 예외 조건, 국외 이전 전용 동의의 명확성, 사고 대응 프로토콜은 수동 검토가 필요합니다."
+    },
+    "checklist_templates": {
+      "operator_review": [
+        "운영자(Operator) 보안 인증 확인",
+        "LGPD 제39조에 따른 컨트롤러 지침 포함 여부",
+        "재위탁 승인 절차 확인"
+      ],
+      "transfer_consent_review": [
+        "국외 이전 성격이 명확히 강조되었는지 확인",
+        "타 동의 항목과 분리되어 있는지 검토",
+        "철회 방법 안내 여부 확인"
+      ]
+    }
+  }
 }

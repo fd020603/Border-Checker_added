@@ -1,7 +1,7 @@
 {
-  "schema_id": "lgpd_input_schema_v1",
-  "schema_name": "Brazil LGPD Input Schema v1 (Extended)",
-  "version": "1.0.0",
+  "schema_id": "lgpd_input_schema_v2",
+  "schema_name": "LGPD Policy Engine Input Schema v2",
+  "version": "2.0.0",
   "groups": {
     "collected_fields": {
       "auto": {
@@ -20,24 +20,38 @@
     },
     "manual_context_fields": {
       "dataset_name": { "type": "string", "required": true },
-      "data_subject_region": { "type": "string", "required": true, "enum": ["BR", "OTHER"] },
+      "data_subject_region": {
+        "type": "string",
+        "required": true,
+        "enum": ["BR", "LATAM", "OTHER"] 
+      },
       "processing_purpose_defined": { "type": "boolean", "required": true },
+      "data_minimized": { "type": "boolean", "required": true },
+      "retention_period_defined": { "type": "boolean", "required": true },
       "lawful_basis": {
         "type": ["string", "null"],
-        "required": true,
-        "enum": ["consent", "legal_obligation", "contract_execution", "legitimate_interest", null]
+        "required": false,
+        "enum": [
+          "consent", "legal_obligation", "public_policy", "research", 
+          "contract", "exercise_of_rights", "protection_of_life", 
+          "health_protection", "legitimate_interest", "credit_protection", null
+        ]
       },
       "special_category_condition_met": { "type": ["boolean", "null"], "required": false },
       "target_region": { "type": "string", "required": true },
+      "dpa_in_place": { "type": "boolean", "required": false },
+      "processor_sufficient_guarantees": { "type": ["boolean", "null"], "required": false },
       "scc_in_place": { "type": "boolean", "required": false },
       "bcr_in_place": { "type": "boolean", "required": false },
-      "dpo_appointed": { "type": "boolean", "required": true },
-      "ropa_maintained": { "type": "boolean", "required": true },
-      "dpia_conducted": { "type": "boolean", "required": false },
-      "data_breach_protocol_exists": { "type": "boolean", "required": true }
+      "other_safeguards_in_place": { "type": ["boolean", "null"], "required": false },
+      "incident_response_in_place": { "type": ["boolean", "null"], "required": false },
+      "derogation_used": { "type": "boolean", "required": true },
+      "derogation_type": { "type": ["string", "null"], "required": false },
+      "privacy_notice_updated": { "type": ["boolean", "null"], "required": false },
+      "transfer_disclosed_to_subject": { "type": ["boolean", "null"], "required": false },
+      "records_of_processing_exists": { "type": ["boolean", "null"], "required": false },
+      "transfer_documented_in_ropa": { "type": ["boolean", "null"], "required": false }
     },
-    "derived_fields": {
-      "is_third_country_transfer": { "type": "boolean" }
-    }
+    "derived_fields": { "is_third_country_transfer": { "type": "boolean" } }
   }
 }
