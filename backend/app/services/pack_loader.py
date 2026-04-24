@@ -4,7 +4,7 @@ from app.services.file_loader import load_json_file
 from app.utils.path_helper import get_policy_pack_path
 
 
-def load_gdpr_pack(file_name: str = "gdpr_pack_v2.json") -> Dict[str, Any]:
+def load_gdpr_pack(file_name: str = "gdpr_pack_v1.json") -> Dict[str, Any]:
     pack_path = get_policy_pack_path() / file_name
     pack_data = load_json_file(pack_path)
     validate_pack_structure(pack_data)
